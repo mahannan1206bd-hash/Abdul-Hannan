@@ -1,0 +1,180 @@
+{
+  "entities": {
+    "Product": {
+      "title": "Affiliate Product",
+      "description": "A curated affiliate product listed from Amazon, JVZoo, WarriorPlus, or other partner networks.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 140,
+          "description": "Product display title"
+        },
+        "platform": {
+          "type": "string",
+          "enum": ["amazon", "jvzoo", "warriorplus", "other"],
+          "description": "Affiliate network platform"
+        },
+        "category": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 60,
+          "description": "Product category name"
+        },
+        "price": {
+          "type": "number",
+          "description": "Current offer price"
+        },
+        "originalPrice": {
+          "type": "number",
+          "description": "Optional retail or launch list price"
+        },
+        "currency": {
+          "type": "string",
+          "enum": ["USD", "BDT", "EUR", "GBP"],
+          "description": "ISO currency code"
+        },
+        "affiliateUrl": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 1000,
+          "pattern": "^https://[^\\s]+$",
+          "description": "Destination affiliate link (HTTPS only)"
+        },
+        "imageUrl": {
+          "type": "string",
+          "maxLength": 1000,
+          "pattern": "^(|https://[^\\s]+|/src/assets/images/[^\\s]+)$",
+          "description": "Optional product image URL"
+        },
+        "shortDescription": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 280,
+          "description": "Concise card summary"
+        },
+        "fullDescription": {
+          "type": "string",
+          "maxLength": 3000,
+          "description": "Detailed product review and buying notes"
+        },
+        "pros": {
+          "type": "array",
+          "description": "Up to 8 short key highlights"
+        },
+        "cons": {
+          "type": "array",
+          "description": "Up to 6 short drawbacks or caveats"
+        },
+        "rating": {
+          "type": "number",
+          "description": "Editorial rating from 0 to 5"
+        },
+        "featured": {
+          "type": "boolean",
+          "description": "Whether highlighted in catalog sorting"
+        },
+        "active": {
+          "type": "boolean",
+          "description": "Whether visible on the public storefront"
+        },
+        "clickCount": {
+          "type": "number",
+          "description": "Aggregate outbound click count maintained by admin or click logging"
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID of the admin who created the product"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when created"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when last updated"
+        }
+      },
+      "required": [
+        "title",
+        "platform",
+        "category",
+        "price",
+        "currency",
+        "affiliateUrl",
+        "shortDescription",
+        "rating",
+        "featured",
+        "active",
+        "clickCount",
+        "ownerId",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ClickLog": {
+      "title": "Affiliate Click Log",
+      "description": "Privacy-safe outbound affiliate link click event submitted by storefront visitors.",
+      "type": "object",
+      "properties": {
+        "productId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Referenced product document ID"
+        },
+        "platform": {
+          "type": "string",
+          "enum": ["amazon", "jvzoo", "warriorplus", "other"],
+          "description": "Affiliate platform clicked"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the click"
+        }
+      },
+      "required": ["productId", "platform", "createdAt"]
+    },
+    "AdminUser": {
+      "title": "Admin Allowlist Entry",
+      "description": "Trusted administrator lookup document.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 180,
+          "description": "Verified administrator email"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp"
+        }
+      },
+      "required": ["email", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/products/{productId}": {
+      "schema": { "$ref": "#/entities/Product" },
+      "description": "Public affiliate product catalog. Public reads allowed only for active items; writes restricted to verified admins."
+    },
+    "/clickLogs/{clickId}": {
+      "schema": { "$ref": "#/entities/ClickLog" },
+      "description": "Anonymous outbound click tracking events bound to existing products. Readable and deletable only by verified admins."
+    },
+    "/admins/{userId}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Read-only admin roster managed from Firebase Console or existing admins."
+    }
+  }
+}
